@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fruitshop.mapper.FruitMapper">
+    
+    <select id="findAll" resultType="Fruit">
+        SELECT * FROM fruit WHERE status = 1
+        <if test="categoryId != null">AND category_id = #{categoryId}</if>
+        <if test="keyword != null and keyword != ''">AND name LIKE CONCAT('%', #{keyword}, '%')</if>
+        <if test="sortBy == 'hot'">AND is_hot = 1</if>
+        <if test="sortBy == 'new'">AND is_new = 1</if>
+        <choose>
+            <when test="sortBy == 'hot'">ORDER BY sales DESC</when>
+            <when test="sortBy == 'new'">ORDER BY create_time DESC</when>
+            <otherwise>ORDER BY create_time DESC</otherwise>
+        </choose>
+        LIMIT #{offset}, #{limit}
+    </select>
+    
+    <select id="count" resultType="Long">
+        SELECT COUNT(*) FROM fruit WHERE status = 1
+        <if test="categoryId != null">AND category_id = #{categoryId}</if>
+        <if test="keyword != null and keyword != ''">AND name LIKE CONCAT('%', #{keyword}, '%')</if>
+        <if test="sortBy == 'hot'">AND is_hot = 1</if>
+        <if test="sortBy == 'new'">AND is_new = 1</if>
+    </select>
+    
+    <select id="findById" resultType="Fruit">SELECT * FROM fruit WHERE id = #{id}</select>
+    <select id="findHot" resultType="Fruit">SELECT * FROM fruit WHERE status = 1 AND is_hot = 1 ORDER BY sales DESC LIMIT #{limit}</select>
+    <select id="findNew" resultType="Fruit">SELECT * FROM fruit WHERE status = 1 AND is_new = 1 ORDER BY create_time DESC LIMIT #{limit}</select>
+    <update id="updateStock">UPDATE fruit SET stock = stock - #{quantity} WHERE id = #{id} AND stock >= #{quantity}</update>
+    <update id="updateSales">UPDATE fruit SET sales = sales + #{quantity} WHERE id = #{id}</update>
+</mapper>
